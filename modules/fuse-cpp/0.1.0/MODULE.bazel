@@ -1,0 +1,42 @@
+module(name = "fuse-cpp", version = "0.1.0")
+
+bazel_dep(name = "abseil-cpp", version = "20260107.1", repo_name = "absl")
+
+bazel_dep(name = "rules_cc", version = "0.2.29")
+
+bazel_dep(name = "rules_foreign_cc", version = "0.17.0")
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "libfuse",
+    urls = ["https://github.com/libfuse/libfuse/releases/download/fuse-3.16.2/fuse-3.16.2.tar.gz"],
+    integrity = "sha256-95cFXZKWsnXpgfX2LU4y4IlhT8JT0e8phYUQJbigzoc=",
+    strip_prefix = "fuse-3.16.2",
+    build_file_content = """
+load("@rules_foreign_cc//foreign_cc:defs.bzl", "meson")
+
+filegroup(
+    name = "srcs",
+    srcs = glob(["**"]),
+)
+
+meson(
+    name = "libfuse",
+    lib_source = ":srcs",
+    options = {
+        "examples": "false",
+        "tests": "false",
+        "useroot": "false",
+        "utils": "false",
+    },
+    out_lib_dir = "lib/x86_64-linux-gnu",
+    out_shared_libs = ["libfuse3.so.3"],
+    includes = ["include"],
+    visibility = ["//visibility:public"],
+)
+""",
+)
+
+bazel_dep(name = "llvm", version = "0.8.21", dev_dependency = True)
+register_toolchains("@llvm//toolchain:all", dev_dependency = True)
