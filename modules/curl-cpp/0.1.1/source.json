@@ -1,0 +1,5 @@
+{
+    "type": "git_repository",
+    "remote": "https://source.developers.google.com/p/rpwoodbu-gce-test/r/curl-cpp",
+    "commit": "a5f42c07d8e8347d6dcf74b460af669aef873f82"
+}
